@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EnamelGuard AI — Интеллектуальная защита эмали</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #001f3f;
+  --navy-mid: #012a55;
+  --navy-light: #0a3a6b;
+  --blue: #007bff;
+  --blue-glow: rgba(0,123,255,0.25);
+  --blue-dim: rgba(0,123,255,0.12);
+  --white: #ffffff;
+  --off-white: #e8f0f8;
+  --muted: rgba(232,240,248,0.55);
+  --danger: #ff4d4d;
+  --warn: #ffaa00;
+  --safe: #00d084;
+  --border: rgba(0,123,255,0.18);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--navy);
+  color: var(--off-white);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* Custom cursor */
+.cursor {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: var(--blue);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.08s, width 0.2s, height 0.2s, opacity 0.2s;
+}
+.cursor-ring {
+  position: fixed;
+  width: 32px; height: 32px;
+  border: 1px solid rgba(0,123,255,0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: transform 0.18s cubic-bezier(.4,0,.2,1), width 0.2s, height 0.2s;
+}
+
+/* Grid overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,123,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,123,255,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5%;
+  height: 72px;
+  background: rgba(0,31,63,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  color: var(--white);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-mark {
+  width: 32px; height: 32px;
+  border: 2px solid var(--blue);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--blue);
+  font-weight: 700;
+}
+.logo span { color: var(--blue); }
+
+.nav-links {
+  display: flex;
+  gap: 2.5rem;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0; right: 0;
+  height: 1px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transition: transform 0.25s;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-links a:hover::after { transform: scaleX(1); }
+
+/* ── HERO ── */
+#hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 120px 5% 80px;
+  overflow: hidden;
+}
+
+.hero-bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+}
+.orb-1 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,123,255,0.18) 0%, transparent 70%);
+  top: -100px; right: -100px;
+  animation: orb-drift 8s ease-in-out infinite alternate;
+}
+.orb-2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(0,123,255,0.1) 0%, transparent 70%);
+  bottom: 0; left: 10%;
+  animation: orb-drift 10s ease-in-out infinite alternate-reverse;
+}
+@keyframes orb-drift {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(40px) scale(1.08); }
+}
+
+/* Tooth diagram SVG */
+.hero-visual {
+  position: absolute;
+  right: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 340px;
+  opacity: 0.9;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 600px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 2rem;
+  background: var(--blue-dim);
+}
+.hero-badge-dot {
+  width: 6px; height: 6px;
+  background: var(--blue);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.7); }
+}
+
+h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(36px, 5vw, 68px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--white);
+  margin-bottom: 1.5rem;
+}
+h1 em {
+  font-style: normal;
+  color: var(--blue);
+}
+
+.hero-sub {
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 480px;
+  margin-bottom: 2.5rem;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 32px;
+  background: var(--blue);
+  color: var(--white);
+  text-decoration: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 8px;
+  border: none;
+  cursor: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 0 32px rgba(0,123,255,0.35);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 40px rgba(0,123,255,0.5);
+}
+.btn-arrow {
+  display: inline-block;
+  transition: transform 0.2s;
+}
+.btn-primary:hover .btn-arrow { transform: translateX(4px); }
+
+.hero-stats {
+  display: flex;
+  gap: 3rem;
+  margin-top: 4rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--border);
+}
+.stat-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--blue);
+  display: block;
+}
+.stat-label {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: block;
+  margin-top: 4px;
+}
+
+/* ── SECTIONS ── */
+section {
+  position: relative;
+  z-index: 1;
+  padding: 100px 5%;
+}
+
+.section-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-label::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: var(--blue);
+}
+
+h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(28px, 3.5vw, 48px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--white);
+  margin-bottom: 1rem;
+}
+
+/* ── PROBLEM ── */
+#problem { background: var(--navy-mid); }
+
+.problem-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  margin-top: 3rem;
+}
+
+.problem-text p {
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+}
+.problem-text strong { color: var(--off-white); font-weight: 500; }
+
+.infographic {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.info-card {
+  background: rgba(0,123,255,0.06);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transition: border-color 0.3s, background 0.3s;
+}
+.info-card:hover {
+  border-color: rgba(0,123,255,0.4);
+  background: rgba(0,123,255,0.1);
+}
+
+.info-icon {
+  font-family: 'DM Mono', monospace;
+  font-size: 22px;
+  font-weight: 500;
+  min-width: 64px;
+  text-align: center;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.icon-red { color: var(--danger); border-color: rgba(255,77,77,0.3); background: rgba(255,77,77,0.08); }
+.icon-warn { color: var(--warn); border-color: rgba(255,170,0,0.3); background: rgba(255,170,0,0.08); }
+.icon-safe { color: var(--safe); border-color: rgba(0,208,132,0.3); background: rgba(0,208,132,0.08); }
+
+.info-content h4 {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+.info-content p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ── CALCULATOR ── */
+#calculator { background: var(--navy); }
+
+.calc-container {
+  margin-top: 3rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.calc-panel {
+  background: var(--navy-mid);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 36px;
+}
+
+.calc-label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.drink-select {
+  width: 100%;
+  background: rgba(0,123,255,0.08);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  color: var(--off-white);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 300;
+  outline: none;
+  cursor: none;
+  appearance: none;
+  transition: border-color 0.2s;
+  margin-bottom: 1.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23007bff' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 12px;
+  padding-right: 40px;
+}
+.drink-select:hover { border-color: rgba(0,123,255,0.5); }
+.drink-select:focus { border-color: var(--blue); }
+.drink-select option { background: #012a55; color: var(--off-white); }
+
+.ph-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 2rem;
+}
+.ph-big {
+  font-family: 'DM Mono', monospace;
+  font-size: 64px;
+  font-weight: 300;
+  line-height: 1;
+  transition: color 0.4s;
+}
+.ph-unit {
+  font-size: 14px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+/* Risk bar */
+.risk-bar-wrap { margin-bottom: 2rem; }
+.risk-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.risk-bar-track {
+  height: 8px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 100px;
+  overflow: hidden;
+  position: relative;
+}
+.risk-bar-fill {
+  height: 100%;
+  border-radius: 100px;
+  width: 0%;
+  transition: width 0.7s cubic-bezier(.4,0,.2,1), background-color 0.7s;
+  background: var(--safe);
+}
+.risk-pct {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+  margin-top: 6px;
+}
+
+/* Result panel */
+.result-card {
+  background: rgba(0,123,255,0.06);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: border-color 0.4s, background 0.4s;
+}
+.result-status {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  transition: color 0.4s;
+}
+.result-headline {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 12px;
+  line-height: 1.2;
+}
+.result-protocol {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.result-protocol strong { color: var(--off-white); font-weight: 500; }
+
+.protocol-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+.step.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.step-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--blue);
+  background: var(--blue-dim);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  min-width: 28px;
+  text-align: center;
+  margin-top: 2px;
+}
+
+/* molecule animation inside calculator */
+.calc-visual {
+  position: relative;
+  padding: 36px;
+}
+.mol-label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 1.5rem;
+}
+
+/* ── PRODUCT ── */
+#product { background: var(--navy-mid); }
+
+.product-header { max-width: 600px; margin-bottom: 4rem; }
+.product-header p {
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-top: 1rem;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.product-card {
+  background: rgba(0,31,63,0.8);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px 28px;
+  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.product-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--blue), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.product-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(0,123,255,0.35);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.product-card:hover::before { opacity: 1; }
+
+.card-icon {
+  width: 48px; height: 48px;
+  background: var(--blue-dim);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  font-size: 20px;
+}
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 0.75rem;
+}
+.card-desc {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.featured-card {
+  border-color: rgba(0,123,255,0.4);
+  background: rgba(0,123,255,0.07);
+}
+.featured-badge {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--blue);
+  background: var(--blue-dim);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 3px 10px;
+  margin-bottom: 1.5rem;
+}
+
+/* ── FOOTER ── */
+footer {
+  background: rgba(0,10,25,0.95);
+  border-top: 1px solid var(--border);
+  padding: 60px 5%;
+  position: relative;
+  z-index: 1;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 3rem;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.footer-brand p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-top: 1rem;
+  max-width: 280px;
+}
+
+.footer-col h5 {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 1.25rem;
+}
+.footer-col ul { list-style: none; }
+.footer-col li { margin-bottom: 10px; }
+.footer-col a {
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-col a:hover { color: var(--blue); }
+
+/* QR code */
+.qr-box {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 12px;
+  display: inline-block;
+  margin-top: 0.5rem;
+}
+.qr-box svg { display: block; }
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Scanline animation on hero */
+.scanline {
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0,123,255,0.3), transparent);
+  animation: scan 4s linear infinite;
+  pointer-events: none;
+  z-index: 3;
+}
+@keyframes scan {
+  from { top: 0; }
+  to { top: 100%; }
+}
+
+@media (max-width: 900px) {
+  .problem-grid, .calc-container { grid-template-columns: 1fr; }
+  .product-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .hero-visual { display: none; }
+  .hero-stats { gap: 1.5rem; }
+  nav .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-mark">EG</div>
+    EnamelGuard <span>AI</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#problem">Проблема</a></li>
+    <li><a href="#experiment">Эксперимент</a></li>
+    <li><a href="#calculator">AI-Калькулятор</a></li>
+    <li><a href="#product">Продукт</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-orb orb-1"></div>
+  <div class="hero-bg-orb orb-2"></div>
+  <div class="scanline"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Научный проект · 2026
+    </div>
+    <h1>Интеллектуальная<br><em>защита</em> вашей<br>эмали</h1>
+    <p class="hero-sub">
+      Каждый день миллионы людей пьют напитки с pH ниже 3.0, 
+      разрушая гидроксиапатит эмали необратимо. 
+      EnamelGuard AI анализирует риск в реальном времени и предлагает протокол защиты.
+    </p>
+    <a href="#calculator" class="btn-primary">
+      Проверить свой напиток
+      <span class="btn-arrow">→</span>
+    </a>
+    <div class="hero-stats">
+      <div>
+        <span class="stat-num">pH 2.4</span>
+        <span class="stat-label">Cola / Pepsi</span>
+      </div>
+      <div>
+        <span class="stat-num">95%</span>
+        <span class="stat-label">Риск деминерализации</span>
+      </div>
+      <div>
+        <span class="stat-num">30 сек</span>
+        <span class="stat-label">До начала разрушения</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tooth SVG Visual -->
+  <div class="hero-visual">
+    <svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg" style="width:100%">
+      <defs>
+        <linearGradient id="toothGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1a3a5c"/>
+          <stop offset="100%" stop-color="#0a2540"/>
+        </linearGradient>
+        <linearGradient id="enamelGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(0,123,255,0.5)"/>
+          <stop offset="100%" stop-color="rgba(0,123,255,0.05)"/>
+        </linearGradient>
+      </defs>
+      <!-- Tooth body -->
+      <path d="M80 80 Q60 40 100 30 Q150 10 200 30 Q240 40 220 80 Q200 140 180 200 Q165 250 150 290 Q135 250 120 200 Q100 140 80 80Z"
+        fill="url(#toothGrad)" stroke="rgba(0,123,255,0.4)" stroke-width="1"/>
+      <!-- Enamel layer -->
+      <path d="M90 85 Q70 50 105 38 Q150 20 195 38 Q230 50 210 85 Q192 140 175 195 Q162 242 150 278 Q138 242 125 195 Q108 140 90 85Z"
+        fill="url(#enamelGrad)" stroke="rgba(0,123,255,0.6)" stroke-width="0.5"/>
+      <!-- Root lines -->
+      <line x1="135" y1="290" x2="125" y2="350" stroke="rgba(0,123,255,0.2)" stroke-width="8" stroke-linecap="round"/>
+      <line x1="150" y1="295" x2="150" y2="360" stroke="rgba(0,123,255,0.2)" stroke-width="8" stroke-linecap="round"/>
+      <line x1="165" y1="290" x2="175" y2="350" stroke="rgba(0,123,255,0.2)" stroke-width="8" stroke-linecap="round"/>
+      <!-- Acid drops -->
+      <circle cx="100" cy="55" r="4" fill="rgba(255,77,77,0.7)" opacity="0.8">
+        <animate attributeName="cy" values="35;55;75" dur="2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0.8;0" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="160" cy="40" r="3" fill="rgba(255,170,0,0.7)" opacity="0.8">
+        <animate attributeName="cy" values="20;40;60" dur="2.5s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0.8;0" dur="2.5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="210" cy="60" r="5" fill="rgba(255,77,77,0.5)" opacity="0.8">
+        <animate attributeName="cy" values="40;60;80" dur="1.8s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0.7;0" dur="1.8s" repeatCount="indefinite"/>
+      </circle>
+      <!-- Labels -->
+      <text x="240" y="70" font-family="DM Mono, monospace" font-size="11" fill="rgba(0,123,255,0.8)" letter-spacing="1">ЭМАЛЬ</text>
+      <line x1="215" y1="68" x2="235" y2="68" stroke="rgba(0,123,255,0.4)" stroke-width="0.5"/>
+      <text x="245" y="150" font-family="DM Mono, monospace" font-size="10" fill="rgba(232,240,248,0.4)" letter-spacing="1">ДЕНТИН</text>
+      <line x1="215" y1="148" x2="240" y2="148" stroke="rgba(232,240,248,0.2)" stroke-width="0.5"/>
+      <text x="248" y="230" font-family="DM Mono, monospace" font-size="10" fill="rgba(232,240,248,0.3)" letter-spacing="1">ПУЛЬПА</text>
+      <line x1="213" y1="228" x2="243" y2="228" stroke="rgba(232,240,248,0.15)" stroke-width="0.5"/>
+    </svg>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="section-label reveal">Научное обоснование</div>
+  <h2 class="reveal">Как кислоты разрушают<br>гидроксиапатит</h2>
+
+  <div class="problem-grid">
+    <div class="problem-text reveal">
+      <p>
+        Эмаль зуба на <strong>96% состоит из гидроксиапатита</strong> Ca₁₀(PO₄)₆(OH)₂ — 
+        кристаллической структуры, которая начинает растворяться при контакте с кислотами 
+        уже при pH ниже <strong>5.5</strong> (критический порог деминерализации).
+      </p>
+      <p>
+        Современные напитки — газировка, энергетики, фруктовые соки — имеют pH от 
+        <strong>2.4 до 3.5</strong>. При контакте с эмалью всего <strong>30 секунд</strong> 
+        запускается реакция деминерализации: кальций и фосфат вымываются из кристаллической 
+        решётки, и эмаль теряет микротвёрдость.
+      </p>
+      <p>
+        Хроническое воздействие кислот приводит к <strong>эрозии эмали</strong> — 
+        необратимому процессу. EnamelGuard AI позволяет оценить риск каждого напитка 
+        и применить протокол защиты вовремя.
+      </p>
+    </div>
+
+    <div class="infographic reveal">
+      <div class="info-card">
+        <div class="info-icon icon-red">2.4</div>
+        <div class="info-content">
+          <h4>Cola / Энергетик</h4>
+          <p>Немедленная деминерализация. Фосфорная и лимонная кислоты агрессивно растворяют гидроксиапатит.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon icon-warn">3.2</div>
+        <div class="info-content">
+          <h4>Яблочный / Апельсиновый сок</h4>
+          <p>Умеренный риск. Яблочная и лимонная кислоты медленно разрушают поверхностный слой эмали.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon icon-warn">4.5</div>
+        <div class="info-content">
+          <h4>Чёрный кофе</h4>
+          <p>Слабая кислотность. При регулярном употреблении возможна постепенная эрозия.</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon icon-safe">7.0</div>
+        <div class="info-content">
+          <h4>Чистая вода</h4>
+          <p>Нейтральная среда. Гидроксиапатит стабилен. Эмаль не подвергается кислотной атаке.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIMENT -->
+<section id="experiment" style="background: var(--navy);">
+  <div class="section-label reveal">Методология</div>
+  <h2 class="reveal">Наш эксперимент</h2>
+  <p class="reveal" style="max-width:600px;font-size:16px;line-height:1.8;color:var(--muted);margin:1rem 0 3rem;">
+    В рамках научного проекта 2026 года мы провели серию экспериментов по измерению pH 
+    популярных напитков и оценке их воздействия на образцы гидроксиапатита.
+  </p>
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;" class="reveal">
+    <div style="background:var(--navy-mid);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center;">
+      <div style="font-family:'DM Mono',monospace;font-size:40px;font-weight:300;color:var(--blue);margin-bottom:8px;">12</div>
+      <div style="font-size:13px;color:var(--muted);">Напитков протестировано</div>
+    </div>
+    <div style="background:var(--navy-mid);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center;">
+      <div style="font-family:'DM Mono',monospace;font-size:40px;font-weight:300;color:var(--blue);margin-bottom:8px;">48ч</div>
+      <div style="font-size:13px;color:var(--muted);">Длительность опытов</div>
+    </div>
+    <div style="background:var(--navy-mid);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center;">
+      <div style="font-family:'DM Mono',monospace;font-size:40px;font-weight:300;color:var(--blue);margin-bottom:8px;">pH</div>
+      <div style="font-size:13px;color:var(--muted);">Точность измерений ±0.01</div>
+    </div>
+    <div style="background:var(--navy-mid);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center;">
+      <div style="font-family:'DM Mono',monospace;font-size:40px;font-weight:300;color:var(--blue);margin-bottom:8px;">AI</div>
+      <div style="font-size:13px;color:var(--muted);">Модель анализа риска</div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="calculator">
+  <div class="section-label reveal">Ключевой инструмент</div>
+  <h2 class="reveal">AI-Калькулятор риска<br>деминерализации</h2>
+  <p class="reveal" style="max-width:520px;font-size:16px;line-height:1.8;color:var(--muted);margin:1rem 0 3rem;">
+    Выберите напиток — алгоритм мгновенно рассчитает риск и выдаст персональный 
+    протокол защиты эмали.
+  </p>
+
+  <div class="calc-container">
+    <!-- Left: Input -->
+    <div class="calc-panel reveal">
+      <div class="calc-label">
+        <span style="width:8px;height:8px;background:var(--blue);border-radius:50%;display:inline-block;"></span>
+        Выберите напиток
+      </div>
+
+      <select class="drink-select" id="drinkSelect" onchange="analyzeRisk()">
+        <option value="" disabled selected>— Выбрать напиток —</option>
+        <option value="2.4|cola">Coca-Cola / Pepsi (pH 2.4)</option>
+        <option value="2.7|energy">Энергетик Red Bull (pH 2.7)</option>
+        <option value="3.2|juice">Яблочный сок (pH 3.2)</option>
+        <option value="3.5|citrus">Апельсиновый сок (pH 3.5)</option>
+        <option value="4.5|coffee">Чёрный кофе (pH 4.5)</option>
+        <option value="5.5|tea">Чай без сахара (pH 5.5)</option>
+        <option value="6.5|mineral">Минеральная вода (pH 6.5)</option>
+        <option value="7.0|water">Чистая вода (pH 7.0)</option>
+      </select>
+
+      <div class="ph-readout">
+        <span class="ph-big" id="phDisplay" style="color: var(--muted);">—</span>
+        <span class="ph-unit">pH</span>
+      </div>
+
+      <div class="risk-bar-wrap">
+        <div class="risk-bar-labels">
+          <span>Безопасно</span>
+          <span>Риск деминерализации</span>
+        </div>
+        <div class="risk-bar-track">
+          <div class="risk-bar-fill" id="riskBar"></div>
+        </div>
+        <div class="risk-pct" id="riskPct">Выберите напиток</div>
+      </div>
+    </div>
+
+    <!-- Right: Result -->
+    <div class="calc-panel reveal" id="resultPanel">
+      <div class="calc-label">
+        <span style="width:8px;height:8px;background:var(--blue);border-radius:50%;display:inline-block;animation:pulse 2s infinite;"></span>
+        Протокол защиты
+      </div>
+
+      <div class="result-card" id="resultCard">
+        <div class="result-status" id="resultStatus" style="color:var(--muted);">— Ожидание анализа —</div>
+        <div class="result-headline" id="resultHeadline" style="color:var(--muted);font-size:16px;font-weight:400;">
+          Выберите напиток для запуска AI-анализа
+        </div>
+        <div class="protocol-steps" id="protocolSteps"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT -->
+<section id="product">
+  <div class="product-header">
+    <div class="section-label reveal">Наша разработка</div>
+    <h2 class="reveal">Система Enamel-Shield AI+</h2>
+    <p class="reveal">Комплексное решение для защиты и реминерализации эмали, 
+      объединяющее передовую биохимию с искусственным интеллектом.</p>
+  </div>
+
+  <div class="product-grid">
+    <div class="product-card featured-card reveal">
+      <div class="featured-badge">Флагман</div>
+      <div class="card-icon">🧬</div>
+      <div class="card-title">Гель Enamel-Shield AI+</div>
+      <p class="card-desc">
+        Биоминеральный гель с нано-гидроксиапатитом (10%), ионами фтора и казеин-фосфопептидным 
+        комплексом. Восстанавливает кристаллическую решётку эмали за 20–30 минут.
+        Применяется сразу после воздействия кислот.
+      </p>
+    </div>
+
+    <div class="product-card reveal">
+      <div class="card-icon">📱</div>
+      <div class="card-title">Цифровой ассистент</div>
+      <p class="card-desc">
+        Приложение с AI-алгоритмом анализирует состав напитков, 
+        рассчитывает накопленный риск за день и формирует персональный 
+        протокол ухода за эмалью на основе ваших данных.
+      </p>
+    </div>
+
+    <div class="product-card reveal">
+      <div class="card-icon">⚗️</div>
+      <div class="card-title">pH-Мониторинг</div>
+      <p class="card-desc">
+        Карманный биосенсор для мгновенного измерения pH слюны 
+        и напитков. Синхронизируется с приложением и автоматически 
+        обновляет протокол защиты.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo" style="font-size:18px;">
+        <div class="logo-mark">EG</div>
+        EnamelGuard <span>AI</span>
+      </a>
+      <p>Научный проект по защите эмали зубов с применением технологий искусственного интеллекта. 2026 год.</p>
+    </div>
+
+    <div class="footer-col">
+      <h5>Разделы</h5>
+      <ul>
+        <li><a href="#problem">Проблема</a></li>
+        <li><a href="#experiment">Эксперимент</a></li>
+        <li><a href="#calculator">AI-Калькулятор</a></li>
+        <li><a href="#product">Продукт</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h5>Контакты</h5>
+      <ul>
+        <li><a href="mailto:info@enamelguard.ai">info@enamelguard.ai</a></li>
+        <li><a href="#">Научный руководитель</a></li>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Telegram-канал</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h5>QR-код проекта</h5>
+      <div class="qr-box">
+        <!-- QR code SVG (simplified pattern) -->
+        <svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <!-- Corners -->
+          <rect x="5" y="5" width="24" height="24" rx="3" fill="none" stroke="#001f3f" stroke-width="2"/>
+          <rect x="9" y="9" width="16" height="16" rx="1" fill="#001f3f"/>
+          <rect x="51" y="5" width="24" height="24" rx="3" fill="none" stroke="#001f3f" stroke-width="2"/>
+          <rect x="55" y="9" width="16" height="16" rx="1" fill="#001f3f"/>
+          <rect x="5" y="51" width="24" height="24" rx="3" fill="none" stroke="#001f3f" stroke-width="2"/>
+          <rect x="9" y="55" width="16" height="16" rx="1" fill="#001f3f"/>
+          <!-- Data modules -->
+          <rect x="33" y="5" width="5" height="5" fill="#001f3f"/>
+          <rect x="40" y="5" width="5" height="5" fill="#001f3f"/>
+          <rect x="33" y="12" width="5" height="5" fill="#001f3f"/>
+          <rect x="33" y="19" width="5" height="5" fill="#001f3f"/>
+          <rect x="40" y="19" width="5" height="5" fill="#001f3f"/>
+          <rect x="5" y="33" width="5" height="5" fill="#001f3f"/>
+          <rect x="12" y="33" width="5" height="5" fill="#001f3f"/>
+          <rect x="5" y="40" width="5" height="5" fill="#001f3f"/>
+          <rect x="19" y="40" width="5" height="5" fill="#001f3f"/>
+          <rect x="33" y="33" width="5" height="5" fill="#001f3f"/>
+          <rect x="40" y="33" width="5" height="5" fill="#001f3f"/>
+          <rect x="47" y="33" width="5" height="5" fill="#001f3f"/>
+          <rect x="33" y="40" width="5" height="5" fill="#001f3f"/>
+          <rect x="47" y="40" width="5" height="5" fill="#001f3f"/>
+          <rect x="33" y="47" width="5" height="5" fill="#001f3f"/>
+          <rect x="40" y="47" width="5" height="5" fill="#001f3f"/>
+          <rect x="51" y="33" width="5" height="5" fill="#001f3f"/>
+          <rect x="58" y="33" width="5" height="5" fill="#001f3f"/>
+          <rect x="65" y="33" width="5" height="5" fill="#001f3f"/>
+          <rect x="58" y="40" width="5" height="5" fill="#001f3f"/>
+          <rect x="51" y="47" width="5" height="5" fill="#001f3f"/>
+          <rect x="65" y="47" width="5" height="5" fill="#001f3f"/>
+          <rect x="51" y="54" width="5" height="5" fill="#001f3f"/>
+          <rect x="58" y="54" width="5" height="5" fill="#001f3f"/>
+          <rect x="65" y="54" width="5" height="5" fill="#001f3f"/>
+          <rect x="51" y="61" width="5" height="5" fill="#001f3f"/>
+          <rect x="65" y="61" width="5" height="5" fill="#001f3f"/>
+          <rect x="51" y="68" width="5" height="5" fill="#001f3f"/>
+          <rect x="58" y="68" width="5" height="5" fill="#001f3f"/>
+          <rect x="65" y="68" width="5" height="5" fill="#001f3f"/>
+          <rect x="5" y="47" width="5" height="5" fill="#001f3f"/>
+          <rect x="12" y="47" width="5" height="5" fill="#001f3f"/>
+          <rect x="19" y="47" width="5" height="5" fill="#001f3f"/>
+          <rect x="5" y="54" width="5" height="5" fill="#001f3f"/>
+          <rect x="19" y="54" width="5" height="5" fill="#001f3f"/>
+          <rect x="12" y="61" width="5" height="5" fill="#001f3f"/>
+          <rect x="5" y="68" width="5" height="5" fill="#001f3f"/>
+          <rect x="12" y="68" width="5" height="5" fill="#001f3f"/>
+          <rect x="19" y="68" width="5" height="5" fill="#001f3f"/>
+          <text x="40" y="43" font-family="monospace" font-size="6" fill="#001f3f" text-anchor="middle">EG</text>
+        </svg>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-top:8px;">Сканируйте для перехода</p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© 2026 EnamelGuard AI. Научный проект.</span>
+    <span style="color:var(--blue);">pH. Science. Protection.</span>
+  </div>
+</footer>
+
+<script>
+/* Cursor */
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }, 80);
+});
+document.querySelectorAll('a,button,select,.info-card,.product-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cur.style.width = '16px'; cur.style.height = '16px';
+    ring.style.width = '48px'; ring.style.height = '48px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cur.style.width = '10px'; cur.style.height = '10px';
+    ring.style.width = '32px'; ring.style.height = '32px';
+  });
+});
+
+/* Scroll reveal */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* Calculator */
+const drinks = {
+  'cola':    { ph: 2.4, risk: 95, color: '#ff4d4d', label: 'КРИТИЧЕСКИЙ РИСК', title: 'Немедленная деминерализация', steps: ['Прополощите рот водой — прямо сейчас', 'Не чистите зубы 30–40 минут: эмаль размягчена кислотой', 'Нанесите гель Enamel-Shield AI+ через 30 мин', 'Ограничьте потребление: не более 1 раза в неделю'] },
+  'energy':  { ph: 2.7, risk: 88, color: '#ff6a33', label: 'КРИТИЧЕСКИЙ РИСК', title: 'Высокая кислотная атака', steps: ['Прополощите рот водой немедленно', 'Нейтрализуйте кислоту: жевательная резинка без сахара', 'Нанесите реминерализующий гель через 30 мин', 'Сократите употребление до 1–2 раз в месяц'] },
+  'juice':   { ph: 3.2, risk: 55, color: '#ffaa00', label: 'УМЕРЕННЫЙ РИСК', title: 'Кислотная эрозия возможна', steps: ['Пейте через трубочку — контакт с эмалью минимален', 'Прополощите рот водой после употребления', 'Используйте зубную пасту с фтором вечером', 'Допустимо ежедневно — при соблюдении протокола'] },
+  'citrus':  { ph: 3.5, risk: 45, color: '#e8c000', label: 'УМЕРЕННЫЙ РИСК', title: 'Умеренная кислотная нагрузка', steps: ['Разбавляйте водой 1:1 для снижения кислотности', 'Прополощите рот водой после употребления', 'Реминерализующий гель — 2 раза в неделю', 'Регулярный контроль: 1 раз в 6 месяцев у стоматолога'] },
+  'coffee':  { ph: 4.5, risk: 22, color: '#7bc67e', label: 'НИЗКИЙ РИСК', title: 'Слабая кислотная нагрузка', steps: ['Стандартный уход — достаточен', 'Чистите зубы дважды в день пастой с фтором', 'Следите за пигментацией (риск окрашивания эмали)', 'Плановый осмотр каждые 12 месяцев'] },
+  'tea':     { ph: 5.5, risk: 8, color: '#00d084', label: 'МИНИМАЛЬНЫЙ РИСК', title: 'Эмаль в безопасности', steps: ['Стандартный режим ухода', 'Чистите зубы 2 раза в день', 'Флосс ежедневно', 'Плановый осмотр 1 раз в год'] },
+  'mineral': { ph: 6.5, risk: 3, color: '#00e5cc', label: 'БЕЗОПАСНО', title: 'Гидроксиапатит стабилен', steps: ['Отличный выбор для ежедневного употребления', 'Стандартный гигиенический протокол', 'Продолжайте регулярный уход'] },
+  'water':   { ph: 7.0, risk: 0, color: '#00e5cc', label: 'НЕЙТРАЛЬНО', title: 'Нулевой риск деминерализации', steps: ['Идеальный напиток для здоровья эмали', 'Регулярное употребление поддерживает pH слюны', 'Продолжайте стандартный уход'] }
+};
+
+function analyzeRisk() {
+  const val = document.getElementById('drinkSelect').value;
+  if (!val) return;
+  const [ph, key] = val.split('|');
+  const d = drinks[key];
+
+  document.getElementById('phDisplay').textContent = d.ph.toFixed(1);
+  document.getElementById('phDisplay').style.color = d.color;
+
+  const bar = document.getElementById('riskBar');
+  const pct = document.getElementById('riskPct');
+  bar.style.width = d.risk + '%';
+  bar.style.backgroundColor = d.color;
+  pct.textContent = 'Риск деминерализации: ' + d.risk + '%';
+
+  const card = document.getElementById('resultCard');
+  card.style.borderColor = d.color + '55';
+  card.style.background = d.color + '11';
+
+  document.getElementById('resultStatus').textContent = d.label;
+  document.getElementById('resultStatus').style.color = d.color;
+  document.getElementById('resultHeadline').textContent = d.title;
+  document.getElementById('resultHeadline').style.color = '#e8f0f8';
+  document.getElementById('resultHeadline').style.fontSize = '';
+  document.getElementById('resultHeadline').style.fontWeight = '';
+
+  const stepsEl = document.getElementById('protocolSteps');
+  stepsEl.innerHTML = '';
+  d.steps.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'step';
+    div.innerHTML = `<span class="step-num">0${i+1}</span><span>${s}</span>`;
+    stepsEl.appendChild(div);
+    setTimeout(() => div.classList.add('visible'), 100 + i * 100);
+  });
+}
+</script>
+</body>
+</html>
